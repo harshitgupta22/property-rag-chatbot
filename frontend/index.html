@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BidBot - Property & Auction RAG Chatbot</title>
+    <!-- Modern Premium Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation & Control Panel -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="brand">
+                    <div class="brand-icon">
+                        <i data-lucide="gavel"></i>
+                    </div>
+                    <div>
+                        <h1>BidBot AI</h1>
+                        <span class="brand-subtitle">Property & Auction RAG</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Engine Health Status Dashboard -->
+            <div class="status-panel">
+                <h2>Engine Health</h2>
+                
+                <div class="status-card" id="db-status-card">
+                    <div class="status-header">
+                        <div class="status-icon"><i data-lucide="database"></i></div>
+                        <div class="status-info">
+                            <h3>Properties Database</h3>
+                            <span class="status-badge" id="db-type-badge">Connecting...</span>
+                        </div>
+                        <span class="status-indicator yellow" id="db-indicator"></span>
+                    </div>
+                    <div class="status-details" id="db-records-text">Initializing connection...</div>
+                </div>
+
+                <div class="status-card" id="faq-status-card">
+                    <div class="status-header">
+                        <div class="status-icon"><i data-lucide="book-open"></i></div>
+                        <div class="status-info">
+                            <h3>FAQ Vector Index</h3>
+                            <span class="status-badge" id="faq-type-badge">Connecting...</span>
+                        </div>
+                        <span class="status-indicator yellow" id="faq-indicator"></span>
+                    </div>
+                    <div class="status-details" id="faq-records-text">Checking vectors...</div>
+                </div>
+
+                <div class="status-card" id="api-status-card">
+                    <div class="status-header">
+                        <div class="status-icon"><i data-lucide="cpu"></i></div>
+                        <div class="status-info">
+                            <h3>Gemini AI Engine</h3>
+                            <span class="status-badge" id="api-state-badge">Checking...</span>
+                        </div>
+                        <span class="status-indicator yellow" id="api-indicator"></span>
+                    </div>
+                    <div class="status-details" id="api-msg-text">Verifying API configuration...</div>
+                </div>
+            </div>
+
+            <!-- Quick Suggestions Panel -->
+            <div class="suggestions-panel">
+                <h2>Quick Queries</h2>
+                <div class="suggestion-list">
+                    <button class="suggest-btn" data-query="show me top five trending properties in mumbai">
+                        <i data-lucide="trending-up"></i> Trending Mumbai Properties
+                    </button>
+                    <button class="suggest-btn" data-query="properties in thane with reserve price under 80 lakhs">
+                        <i data-lucide="search"></i> Thane properties under ₹80L
+                    </button>
+                    <button class="suggest-btn" data-query="What is physical possession and symbolic possession?">
+                        <i data-lucide="help-circle"></i> Possession Types Explained
+                    </button>
+                    <button class="suggest-btn" data-query="What is EMD? how do I pay it?">
+                        <i data-lucide="file-text"></i> What is EMD & How to pay?
+                    </button>
+                    <button class="suggest-btn" data-query="properties under physical possession in andheri mumbai">
+                        <i data-lucide="home"></i> Physical Possession in Andheri
+                    </button>
+                </div>
+            </div>
+
+            <!-- Settings Trigger Button -->
+            <div class="sidebar-footer">
+                <button class="settings-btn" id="open-settings-btn">
+                    <i data-lucide="settings"></i> System Configurations
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Chat Area -->
+        <main class="chat-workspace">
+            <header class="chat-header">
+                <div class="agent-profile">
+                    <div class="avatar">
+                        <i data-lucide="bot"></i>
+                        <span class="active-pulse"></span>
+                    </div>
+                    <div>
+                        <h2>BidBot Agent</h2>
+                        <div class="agent-status">
+                            <span id="agent-mode-badge">Active Engine</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <button class="action-icon-btn" id="clear-chat-btn" title="Clear Chat History">
+                        <i data-lucide="trash-2"></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Chat messages stream -->
+            <div class="messages-container" id="messages-container">
+                <!-- Welcome Message -->
+                <div class="message bot-message greeting-message">
+                    <div class="message-content">
+                        <div class="greeting-header">
+                            <i data-lucide="sparkles" class="sparkle-icon"></i>
+                            Welcome to BidBot AI!
+                        </div>
+                        <p>I am your specialized RAG assistant. I am linked to a structured properties database containing <strong>100,000+ mock records</strong> and an Excel sheet for **Auction FAQs** (EMD, rules, possession terms, and SARFAESI law).</p>
+                        <p>Feel free to search properties or ask legal questions. Try switching contexts, like:</p>
+                        <ol>
+                            <li>Ask: <em>"Find top 5 trending properties in Mumbai"</em></li>
+                            <li>Then ask: <em>"How do I bid and pay the EMD?"</em></li>
+                            <li>Then search: <em>"Show me flats in Bandra under 2 Crore"</em></li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Typing indicator -->
+            <div class="typing-indicator-container hidden" id="typing-indicator">
+                <div class="typing-indicator">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+                <div class="typing-text">BidBot is thinking...</div>
+            </div>
+
+            <!-- Message Input Area -->
+            <footer class="chat-footer">
+                <form class="input-form" id="chat-form">
+                    <input type="text" id="chat-input" placeholder="Ask about properties, EMD, auction processes, etc..." required autocomplete="off">
+                    <button type="submit" class="send-btn" id="send-btn">
+                        <i data-lucide="send"></i>
+                    </button>
+                </form>
+            </footer>
+        </main>
+    </div>
+
+    <!-- Sliding Settings Config Modal -->
+    <div class="modal-overlay hidden" id="settings-modal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div class="modal-title">
+                    <i data-lucide="sliders"></i>
+                    <h2>System Settings</h2>
+                </div>
+                <button class="close-modal-btn" id="close-settings-btn">&times;</button>
+            </div>
+            
+            <div class="modal-body">
+                <form id="config-form">
+                    <div class="form-section">
+                        <h3><i data-lucide="key"></i> API Configuration</h3>
+                        <div class="form-group">
+                            <label for="cfg-api-key">Gemini API Key</label>
+                            <input type="password" id="cfg-api-key" placeholder="Enter your Gemini API key...">
+                            <span class="help-text">Obtain a key from Google AI Studio. Required for dynamic vector embeddings & natural reasoning.</span>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h3><i data-lucide="database"></i> Target Property Database</h3>
+                        
+                        <div class="form-group-row">
+                            <label class="switch-container">
+                                <input type="checkbox" id="cfg-use-mysql">
+                                <span class="switch-slider"></span>
+                                Use Live MySQL Workbench (Instead of SQLite)
+                            </label>
+                        </div>
+
+                        <div id="mysql-credentials-section" class="hidden-field">
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label for="cfg-db-host">MySQL Host</label>
+                                    <input type="text" id="cfg-db-host" value="localhost">
+                                </div>
+                                <div class="form-group">
+                                    <label for="cfg-db-port">MySQL Port</label>
+                                    <input type="number" id="cfg-db-port" value="3306">
+                                </div>
+                                <div class="form-group">
+                                    <label for="cfg-db-user">Username</label>
+                                    <input type="text" id="cfg-db-user" placeholder="root">
+                                </div>
+                                <div class="form-group">
+                                    <label for="cfg-db-pass">Password</label>
+                                    <input type="password" id="cfg-db-pass" placeholder="Database password">
+                                </div>
+                                <div class="form-group full-width">
+                                    <label for="cfg-db-name">Database Name</label>
+                                    <input type="text" id="cfg-db-name" placeholder="e.g., auctions_db">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary" id="reindex-faqs-btn">
+                            <i data-lucide="refresh-cw"></i> Rebuild FAQ Index
+                        </button>
+                        <button type="submit" class="btn btn-primary" id="save-config-btn">
+                            <i data-lucide="check"></i> Apply Configuration
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Initialize Lucide Icons -->
+    <script>
+        lucide.createIcons();
+    </script>
+    <script src="app.js" type="module"></script>
+</body>
+</html>
